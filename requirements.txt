@@ -6,3 +6,12 @@ pandas==3.1.2
 plotly==7.2.0
 pyarrow==26.0.1
 streamlit==1.68.0
+scikit-learn==1.9.1
+langgraph==1.2.25
+langchain-core
+langchain-ollama
+ollama
+shap
+statsmodels
+joblib
+scipy

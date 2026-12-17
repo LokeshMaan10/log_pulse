@@ -1,4 +1,4 @@
-"""LogPulse Milestone 1 dashboard. Loads only processed outputs.
+"""LogPulse Day 1 dashboard (Milestones 1 and 2). Loads only processed outputs.
 
     streamlit run app/dashboard.py
 """
@@ -13,8 +13,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from src.common import config  # noqa: E402
 from src.explore import plots  # noqa: E402
+from app import m2_tabs  # noqa: E402
 
-st.set_page_config(page_title="LogPulse - Milestone 1", layout="wide")
+st.set_page_config(page_title="LogPulse - Day 1", layout="wide")
 
 
 def jl(p):
@@ -41,10 +42,10 @@ prof = jl(config.PROFILES / f"profile_{ds}.json")
 clean = jl(config.PROFILES / "cleaning_report.json")
 dev = jl(config.PROFILES / f"dev_slice_{ds}.json")
 
-st.title("LogPulse - Day 1, Milestone 1: Setup and Exploration")
+st.title("LogPulse - Day 1: Exploration and Anomaly Detection")
 st.caption(f"Dataset: **{ds.upper()}** (chosen by the scored comparison below). Everything on this page is loaded from processed outputs.")
 
-tab1, tab2 = st.tabs(["Overview", "Trends"])
+tab1, tab2, tab3, tab4 = st.tabs(["Overview", "Trends", "Anomalies", "Early Signals"])
 
 with tab1:
     st.subheader("Dataset selection and decision")
@@ -142,3 +143,9 @@ with tab2:
     for name in plots.NAMES:
         st.plotly_chart(figs[name], width="stretch")
         st.caption(caps[name] if service else saved.get(name, caps[name]))
+
+with tab3:
+    m2_tabs.anomalies_tab()
+
+with tab4:
+    m2_tabs.early_signals_tab()

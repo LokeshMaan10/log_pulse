@@ -1,0 +1,159 @@
+# LogPulse runbook: pattern -> diagnosis and actions. Plain matching, no model. Confidence and recovery times are
+# starting estimates written by the team, not measured.
+- id: bgl_lustre_mount
+  match: {templates: ["Lustre mount FAILED"]}
+  diagnosis: Shared file system or I/O path problem seen by many I/O cards.
+  actions:
+    - {step: "Check the Lustre servers and the I/O network", rationale: "Many I/O cards failing together points at what they share"}
+    - {step: "Remount the file system on affected I/O nodes after the server is healthy", rationale: "Clients do not always recover alone"}
+    - {step: "Hold new jobs that need the mount", rationale: "They would fail at start"}
+  base_confidence: 0.8
+  expected_recovery_min: 30
+  verify_after: No new mount failure lines for 15 minutes and the mount point is readable.
+- id: bgl_cpu_fault_node
+  match: {templates: ["data TLB error interrupt", "machine check", "instruction TLB error"]}
+  diagnosis: Processor or memory fault concentrated on a node.
+  actions:
+    - {step: "Drain the node and stop scheduling work on it", rationale: "A repeating hardware fault will keep failing jobs"}
+    - {step: "Run hardware diagnostics and plan card replacement", rationale: "Confirms a faulty part"}
+  base_confidence: 0.75
+  expected_recovery_min: 120
+  verify_after: Diagnostics pass and no further fault lines from the node.
+- id: bgl_data_storage
+  match: {templates: ["data storage interrupt"]}
+  diagnosis: Storage access fault spreading across compute nodes, often from the running application or its data.
+  actions:
+    - {step: "Identify and stop the job running on the affected partition", rationale: "The same fault on many nodes follows the job"}
+    - {step: "Reboot the partition and rerun on a test case", rationale: "Separates software from hardware"}
+  base_confidence: 0.65
+  expected_recovery_min: 45
+  verify_after: Partition boots cleanly and a test job completes.
+- id: bgl_kernel_terminated
+  match: {templates: ["kernel terminated", "rts panic", "rts: kernel"]}
+  diagnosis: Run-time system or job failure terminating kernels on many compute cards.
+  actions:
+    - {step: "Find the job on the affected racks and check its exit reason", rationale: "Termination on a whole partition usually has one trigger"}
+    - {step: "Reboot the partition", rationale: "Kernels do not restart by themselves"}
+    - {step: "Check the tree and torus network counters for the racks", rationale: "Network errors can cause the termination"}
+  base_confidence: 0.7
+  expected_recovery_min: 30
+  verify_after: All nodes of the partition report ready.
+- id: bgl_tree_network
+  match: {templates: ["tree network", "torus"]}
+  diagnosis: Internal network packet errors between nodes.
+  actions:
+    - {step: "Check link cards and cables of the affected racks", rationale: "Packet errors start at links"}
+    - {step: "Restart the affected partition", rationale: "Clears the network state"}
+  base_confidence: 0.6
+  expected_recovery_min: 60
+  verify_after: No new packet errors during a communication test.
+- id: bgl_ciod_socket
+  match: {templates: ["CioStream", "failed to read message prefix", "Error reading message prefix"]}
+  diagnosis: I/O daemon lost its connection between I/O nodes and the control system.
+  actions:
+    - {step: "Restart the I/O daemon on the affected I/O nodes", rationale: "Re-establishes the control stream"}
+    - {step: "Check the service network between I/O nodes and the front end", rationale: "Severed links are a network symptom"}
+  base_confidence: 0.7
+  expected_recovery_min: 20
+  verify_after: Daemons reconnect and new jobs launch.
+- id: bgl_job_launch
+  match: {templates: ["Error loading", "LOGIN", "creating node map"]}
+  diagnosis: Jobs fail to launch because the program, directory or map file is missing or unreadable.
+  actions:
+    - {step: "Tell the job owner the exact path that failed", rationale: "Usually a user-side file or permission problem"}
+    - {step: "If many users are affected, check the file system exporting the path", rationale: "Rules out a shared storage fault"}
+  base_confidence: 0.7
+  expected_recovery_min: 15
+  verify_after: A resubmitted job starts.
+- id: bgl_idoproxy_assert
+  match: {templates: ["idoproxydb hit ASSERT"]}
+  diagnosis: Management service assertion in the hardware control proxy.
+  actions:
+    - {step: "Restart the management proxy service", rationale: "The assertion leaves the service unreliable"}
+    - {step: "Collect the service log for the vendor", rationale: "It is a software defect"}
+  base_confidence: 0.6
+  expected_recovery_min: 15
+  verify_after: Service restarts and no new assertion lines.
+- id: bgl_correctable_storm
+  match: {templates: ["CE sym", "detected and corrected", "parity error corrected"]}
+  diagnosis: Many corrected memory errors; not yet a failure.
+  actions:
+    - {step: "Monitor the error rate on the affected cards", rationale: "Corrected errors do not interrupt work"}
+    - {step: "Schedule maintenance if the rate keeps rising", rationale: "Replace weak memory at a planned time"}
+  base_confidence: 0.5
+  expected_recovery_min: 0
+  verify_after: Corrected-error rate returns to its usual level.
+- id: sim_memory_leak
+  match:
+    types: [memory_leak]
+    metrics: [{metric: mem_pct, direction: up}]
+  diagnosis: Memory grows steadily and will end in an out-of-memory restart.
+  actions:
+    - {step: "Rolling restart of the leaking service", rationale: "Frees memory before the crash"}
+    - {step: "Roll back the latest release", rationale: "Leaks usually arrive with a change"}
+    - {step: "Take a heap dump from one host first", rationale: "Needed to find the leak"}
+  base_confidence: 0.85
+  expected_recovery_min: 10
+  verify_after: Memory returns below 70% and stays flat for 30 minutes.
+- id: sim_db_pool
+  match:
+    types: [db_pool_exhaustion]
+    metrics: [{service: db, metric: db_conn_used_pct, direction: up}]
+  diagnosis: Database connection pool is running out, so callers time out.
+  actions:
+    - {step: "Raise the connection pool limit", rationale: "Buys time immediately"}
+    - {step: "Kill long-running queries", rationale: "Returns held connections"}
+    - {step: "Shed low-priority load at the gateway", rationale: "Reduces new connection demand"}
+  base_confidence: 0.85
+  expected_recovery_min: 8
+  verify_after: Pool use below 70% and caller timeouts stop.
+- id: sim_queue_backlog
+  match:
+    types: [queue_backlog]
+    metrics: [{service: queue, metric: queue_depth, direction: up}]
+  diagnosis: Messages arrive faster than workers consume them.
+  actions:
+    - {step: "Scale out the workers", rationale: "Raises the consume rate"}
+    - {step: "Drain or defer low-priority messages", rationale: "Shortens the backlog"}
+  base_confidence: 0.85
+  expected_recovery_min: 20
+  verify_after: Queue depth falling and below 500.
+- id: sim_cpu_saturation
+  match:
+    types: [cpu_saturation]
+    metrics: [{metric: cpu_pct, direction: up}]
+  diagnosis: Service has run out of CPU.
+  actions:
+    - {step: "Scale out the saturated service", rationale: "Spreads the load"}
+    - {step: "Throttle the heaviest callers", rationale: "Protects latency while scaling"}
+  base_confidence: 0.8
+  expected_recovery_min: 15
+  verify_after: CPU below 70% and latency back to its base.
+- id: sim_latency_cascade
+  match:
+    types: [latency_cascade]
+    metrics: [{metric: latency_p95_ms, direction: up}]
+  diagnosis: Latency passed up from a slow service it calls.
+  actions:
+    - {step: "Open the circuit breaker towards the slow callee", rationale: "Stops requests piling up"}
+    - {step: "Fail over to a healthy replica", rationale: "Restores service while the callee is fixed"}
+  base_confidence: 0.6
+  expected_recovery_min: 10
+  verify_after: Latency within twice the base for 10 minutes.
+- id: generic_error_spike
+  match: {types: [error_spike]}
+  diagnosis: Errors far above normal with no more specific pattern.
+  actions:
+    - {step: "Open the evidence lines and find the first failing component", rationale: "No specific runbook matched"}
+    - {step: "Check recent changes on the affected hardware or service", rationale: "Most incidents follow a change"}
+  base_confidence: 0.35
+  expected_recovery_min: 30
+  verify_after: Error count back to its usual level.
+- id: benign_load
+  match: {types: [benign_load]}
+  diagnosis: Traffic or routine message burst with no sign of failure.
+  actions:
+    - {step: "No action", rationale: "Errors and latency are normal"}
+  base_confidence: 0.9
+  expected_recovery_min: 0
+  verify_after: Load returns to normal.

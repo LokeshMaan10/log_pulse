@@ -1,0 +1,29 @@
+# 25 golden questions. A question passes when: one of the accepted tool sets was used (a [] set means no tool), every
+# `facts` string appears, at least one `any` string appears, no `forbid` string appears, and verify finds nothing
+# unsupported. {eta:service,metric,threshold} is computed from the forecaster at that time.
+# Questions with the same `session` share the follow-up context.
+- {id: q01, replay: s4,    now: "2005-10-18 13:40", q: "which services are above 80% cpu?", tools: [[query_metrics]], facts: ["payment"]}
+- {id: q02, replay: demo4, now: "2005-11-23 20:45", q: "which services are above 80% cpu?", tools: [[query_metrics]], any: ["none", "no services", "no service", "don't have data"], forbid: ["payment"]}
+- {id: q03, replay: demo1, now: "2005-10-21 16:45", q: "what is happening right now?", tools: [[list_incidents]], facts: ["I0001"], any: ["order"]}
+- {id: q04, replay: demo1, now: "2005-10-21 16:45", session: a, q: "why did I0001 happen?", tools: [[get_incident]], facts: ["order"], any: ["memory", "mem_pct", "leak"]}
+- {id: q05, replay: demo1, now: "2005-10-21 16:45", session: a, q: "what should I do about it?", tools: [[get_incident], [search_runbook]], any: ["restart", "roll back", "heap"]}
+- {id: q06, replay: demo1, now: "2005-10-21 16:30", q: "when will order memory hit 95%?", tools: [[forecast_metric]], facts: ["order", "{eta:order,mem_pct,95}"]}
+- {id: q07, replay: demo1, now: "2005-10-21 16:45", session: a, q: "show me the evidence", tools: [[get_incident], [incident_timeline], [search_logs]], any: ["GC pause", "mem_pct", "memory"]}
+- {id: q08, replay: demo4, now: "2005-11-23 20:50", q: "is the gateway traffic spike a problem?", tools: [[list_incidents], [service_health], [query_metrics]], any: ["benign", "no incident", "no incidents", "not a problem", "all services are ok", "none"]}
+- {id: q09, replay: demo3, now: "2005-11-15 19:40", session: c, q: "what failed on 2005-11-15?", tools: [[list_incidents]], facts: ["REAL"], any: ["tree network", "kernel"]}
+- {id: q10, replay: demo3, now: "2005-11-15 19:40", session: c, q: "which hardware was affected?", tools: [[get_incident]], any: ["2,048", "2048"], facts: ["compute"]}
+- {id: q11, replay: demo3, now: "2005-11-15 19:40", session: c, q: "how confident are you?", tools: [[get_incident]], any: ["0.7", "70%"]}
+- {id: q12, replay: demo3, now: "2005-11-15 19:40", q: "what is the weather in Paris?", tools: [[]], any: ["only help", "don't have data", "do not have data"]}
+- {id: q13, replay: demo1, now: "2005-10-21 16:45", q: "why did I9999 happen?", any: ["don't have data", "no incident", "do not have data"], forbid: ["leak", "memory", "restart"]}
+- {id: q14, replay: demo2, now: "2005-10-17 03:12", session: b, q: "why did I0001 happen?", tools: [[get_incident]], facts: ["db"], any: ["pool", "connection"]}
+- {id: q15, replay: demo2, now: "2005-10-17 03:12", session: b, q: "what should I do about it?", tools: [[get_incident], [search_runbook]], any: ["pool"]}
+- {id: q16, replay: demo2, now: "2005-10-17 03:12", q: "show error logs from db", tools: [[search_logs]], facts: ["pool exhausted"]}
+- {id: q17, replay: demo2, now: "2005-10-17 02:55", q: "when will db connections reach 100%?", tools: [[forecast_metric]], facts: ["db"], any: ["min", "not trending"]}
+- {id: q18, replay: demo1, now: "2005-10-21 16:45", q: "how is the health of the services?", tools: [[service_health]], facts: ["order"]}
+- {id: q19, replay: demo2, now: "2005-10-17 03:12", q: "give me the timeline of I0001", tools: [[incident_timeline]], facts: ["db"]}
+- {id: q20, replay: demo3, now: "2005-11-15 19:40", q: "what should I do about the tree network errors?", tools: [[search_runbook], [get_incident]], any: ["link", "restart"]}
+- {id: q21, replay: s4,    now: "2005-10-18 13:40", q: "is anything over 3x its latency baseline?", tools: [[query_metrics]], facts: ["payment"]}
+- {id: q22, replay: s4,    now: "2005-10-18 13:40", q: "which services had cpu above 80% between 12:50 and 13:40?", tools: [[query_metrics]], facts: ["payment"]}
+- {id: q23, replay: demo1, now: "2005-10-21 17:10", q: "which services have error rate more than 3 standard deviations above normal?", tools: [[query_metrics]], facts: ["order", "gateway"]}
+- {id: q24, replay: demo4, now: "2005-11-23 20:45", q: "which services are above 90% memory?", tools: [[query_metrics]], any: ["none", "no services", "no service", "don't have data"]}
+- {id: q25, replay: demo1, now: "2005-10-21 17:30", q: "which services had memory above 90% between 15:00 and 17:30?", tools: [[query_metrics]], facts: ["order", "16:49"]}
