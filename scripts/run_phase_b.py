@@ -1,6 +1,6 @@
 """Phase B checklist: incident store, runbook, correlator, explanations, replay engine and demo replays.
 
-    python run_phase_b.py [--reeval]
+    python scripts/run_phase_b.py [--reeval]
 """
 import argparse
 import json
@@ -10,7 +10,8 @@ from pathlib import Path
 
 import duckdb
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(ROOT))
 from run_phase_a import add_future_rows, leakage_free  # noqa: E402
 from src.common import config  # noqa: E402

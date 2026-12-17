@@ -1,7 +1,7 @@
 """Run Milestone 2 end to end and print a pass/fail checklist.
 
-    python run_milestone2.py --dev     # 45-day slice, outputs in outputs/anomalies/dev
-    python run_milestone2.py --full    # whole log
+    python scripts/run_milestone2.py --dev     # 45-day slice, outputs in outputs/anomalies/dev
+    python scripts/run_milestone2.py --full    # whole log
 """
 import argparse
 import re
@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.agent.log_analysis_agent import LogAnalysisAgent  # noqa: E402
 from src.agent.graph import NO_EVIDENCE, LogPulseGraph  # noqa: E402
 from src.detect import anomalies, detectors, early_signals, evaluate, features, supervised  # noqa: E402
@@ -24,7 +24,7 @@ FIELDS = ["id", "scope", "window_start", "window_end", "detectors", "scores", "s
 
 def leakage_free():
     """Feature, detector and anomaly code must not mention ground-truth columns."""
-    root = Path(__file__).resolve().parent / "src" / "detect"
+    root = Path(__file__).resolve().parents[1] / "src" / "detect"
     # ground-truth column names, a quoted "label", or label used as a SQL column
     pattern = re.compile(r"""is_anomalous|alert_lines|window_label|anomalous_|['"]label['"]|\.label\b|SELECT.*\blabel\b""")
     bad = []

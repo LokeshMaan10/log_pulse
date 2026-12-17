@@ -1,6 +1,6 @@
 """Phase C checklist: Phase B fixes, model benchmark, agent golden tests.
 
-    python run_phase_c.py [--rerun]      # --rerun repeats the golden tests
+    python scripts/run_phase_c.py [--rerun]      # --rerun repeats the golden tests
 """
 import argparse
 import json
@@ -8,7 +8,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from src.agent import llm  # noqa: E402
 from src.common import config  # noqa: E402

@@ -17,17 +17,17 @@ Ground-truth labels are used for evaluation only. A replay clock (`now`) guarant
 
 ```mermaid
 flowchart TD
-    A1[BGL logs - REAL] --> R
-    A2[Service metrics and logs - SIMULATED] --> R
-    R[1. Replay engine<br/>5-min ticks, never reads past now] --> M
-    M[2. ModelService<br/>detectors, risk model, forecaster, typed queries] --> C
-    C[3. Correlator<br/>anomalies to incidents, root cause] --> RB[4. Runbook<br/>16 entries]
-    C --> E[5. Explanation]
+    D1["BGL logs (REAL)"] --> R
+    D2["Service metrics and logs (SIMULATED)"] --> R
+    R["Replay engine"] --> M["ModelService"]
+    M --> C["Correlator"]
+    C --> RB["Runbook"]
+    C --> E["Explanation"]
     RB --> E
-    E --> S[(6. Incident store<br/>DuckDB, as-of snapshots)]
-    S --> AG[7. SRE agent<br/>LangGraph, 8 tools, verify step]
+    E --> S[("Incident store")]
+    S --> AG["SRE agent"]
     M --> AG
-    AG --> UI[8. Ops console<br/>Streamlit, 7 pages]
+    AG --> UI["Ops console"]
     S --> UI
     M --> UI
 ```
@@ -88,7 +88,7 @@ start_console.bat                       # console at http://localhost:8502
 ```
 
 ```
-python -I run_phase_e.py --check-only   # full checklist from saved outputs
+python -I scripts/run_phase_e.py --check-only   # full checklist from saved outputs
 python -I src/agent/sre_agent.py "why did I0001 happen?" --replay demo1 --now "2005-10-21 16:45"
 ```
 

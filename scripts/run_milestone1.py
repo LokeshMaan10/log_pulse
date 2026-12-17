@@ -1,9 +1,9 @@
 """LogPulse Milestone 1 driver: scan -> select -> parse -> clean -> templates -> taxonomy -> episodes -> windows
 -> baselines -> profile -> plots -> checklist.
 
-    python run_milestone1.py --dev            # dev slice of the chosen dataset
-    python run_milestone1.py --full           # full chosen dataset
-    python run_milestone1.py --stage select   # run a single stage
+    python scripts/run_milestone1.py --dev            # dev slice of the chosen dataset
+    python scripts/run_milestone1.py --full           # full chosen dataset
+    python scripts/run_milestone1.py --stage select   # run a single stage
 """
 import argparse
 import csv
@@ -12,7 +12,7 @@ import sys
 import time
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from src.common import config  # noqa: E402
 

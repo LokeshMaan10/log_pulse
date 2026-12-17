@@ -64,7 +64,7 @@ def anomalies_tab():
     ag = get_agent()
     recs = ag.list_anomalies(include_benign=True)
     if not recs:
-        st.info("Run `python run_milestone2.py --full` first.")
+        st.info("Run `python scripts/run_milestone2.py --full` first.")
         return
     split = pd.Timestamp(ag.meta["split"])
 
@@ -162,7 +162,7 @@ def early_signals_tab():
     ag = get_agent()
     es = ag.early_signals()
     if not es["signals"]:
-        st.info("Run `python run_milestone2.py --full` first.")
+        st.info("Run `python scripts/run_milestone2.py --full` first.")
         return
     m = es["meta"]
     st.subheader("Early-warning signals (TEST episodes)")

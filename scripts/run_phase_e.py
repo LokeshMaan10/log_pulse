@@ -1,7 +1,7 @@
 """Phase E: the finished LogPulse (fixes, conditions, LangGraph agent, ops console, demo script, report).
 
-    .\\.venv\\Scripts\\python.exe -I run_phase_e.py              re-run the tests, then print the checklist
-    .\\.venv\\Scripts\\python.exe -I run_phase_e.py --check-only  print the checklist from saved outputs and quick live checks (no replays, no tests)
+    .\\.venv\\Scripts\\python.exe -I scripts\\run_phase_e.py              re-run the tests, then print the checklist
+    .\\.venv\\Scripts\\python.exe -I scripts\\run_phase_e.py --check-only  print the checklist from saved outputs and quick live checks (no replays, no tests)
 
 PEND means the step needs the local LLM, which was not installed yet; it is not counted as a pass.
 """
@@ -15,7 +15,8 @@ from pathlib import Path
 
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(ROOT))
 from src.common import config  # noqa: E402
 
@@ -42,7 +43,7 @@ def fingerprint(obj):
 
 def e1(checks):
     for runner in ("run_milestone2.py", "run_phase_a.py", "run_phase_b.py", "run_phase_c.py"):
-        checks.append((f"E1 {runner} has --check-only", "--check-only" in (ROOT / runner).read_text(encoding="utf-8"), ""))
+        checks.append((f"E1 {runner} has --check-only", "--check-only" in (ROOT / "scripts" / runner).read_text(encoding="utf-8"), ""))
     b = read_json(OUT / "incidents" / "eval_phase_b.json")
     hard = next((r for r in b.get("summary", []) if r["difficulty"] == "hard"), {})
     checks.append(("E1 hard-scenario median warning is 24.0 min in the saved evaluation", hard.get("median_lead_before_failure_min") == 24.0,

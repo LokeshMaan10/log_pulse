@@ -1,6 +1,6 @@
 """Phase A checklist: local LLM, telemetry simulator, ModelService and its evaluation.
 
-    python run_phase_a.py [--rebench] [--resim] [--reeval] [--check-only]
+    python scripts/run_phase_a.py [--rebench] [--resim] [--reeval] [--check-only]
 Existing outputs are reused unless a flag asks for a rerun. --check-only reads saved outputs and rebuilds nothing.
 """
 import argparse
@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from src.agent import llm  # noqa: E402
 from src.common import config  # noqa: E402

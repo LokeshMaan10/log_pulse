@@ -76,7 +76,7 @@ with tab1:
         st.markdown("**Top 20 templates**")
         st.dataframe(pd.DataFrame(prof["top20_templates"]), width="stretch", hide_index=True)
     else:
-        st.info("Run `python run_milestone1.py` to generate the profile.")
+        st.info("Run `python scripts/run_milestone1.py` to generate the profile.")
 
     hier = jl(config.PROFILES / "hierarchy_bgl.json")
     if hier:
